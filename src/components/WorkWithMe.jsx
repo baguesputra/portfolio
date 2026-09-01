@@ -46,31 +46,11 @@ const engagement = [
   },
 ]
 
-const testimonials = [
-  {
-    quote: 'Bagues delivered our clinic management API ahead of schedule with clean, documented code. His infrastructure knowledge saved us weeks of DevOps setup.',
-    author: 'Dr. Andi Wijaya',
-    role: 'Medical Director, Amanah Medical Centre',
-    project: 'SIMRS / Klinik Management System',
-  },
-  {
-    quote: 'Reliable, communicative, and technically strong. He built our HR payroll system end-to-end — from database design to React dashboard — and handles maintenance proactively.',
-    author: 'Siti Rahayu',
-    role: 'HR Manager, PT Mitra Megah Profitamas',
-    project: 'HR & Payroll System',
-  },
-  {
-    quote: 'Rare to find a developer who understands both application code and the servers it runs on. Bagues deployed our Go auth service to production with zero downtime.',
-    author: 'Rudi Hartono',
-    role: 'CTO, Fintech Startup (Stealth)',
-    project: 'Enterprise Auth Service (Go)',
-  },
-]
+
 
 export default function WorkWithMe() {
   const headRef = useReveal()
   const gridRef = useReveal()
-  const testimonialRef = useReveal()
 
   return (
     <section className="section work-with-me" id="work-with-me">
@@ -98,24 +78,6 @@ export default function WorkWithMe() {
               </ul>
             </article>
           ))}
-        </div>
-
-        <div className="testimonials reveal" ref={testimonialRef}>
-          <h3 className="testimonials-title">What clients say</h3>
-          <div className="testimonials-grid">
-            {testimonials.map((t, i) => (
-              <blockquote key={i} className="testimonial-card">
-                <p className="testimonial-quote">&#8220;{t.quote}&#8221;</p>
-                <footer className="testimonial-footer">
-                  <div className="testimonial-author">
-                    <strong>{t.author}</strong>
-                    <span>{t.role}</span>
-                  </div>
-                  <span className="testimonial-project">{t.project}</span>
-                </footer>
-              </blockquote>
-            ))}
-          </div>
         </div>
 
         <div className="cta-row reveal">

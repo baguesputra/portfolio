@@ -15,6 +15,7 @@ const sectionIds = [
   { id: 'about', label: 'About' },
   { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
+  { id: 'work-with-me', label: 'Work' },
   { id: 'contact', label: 'Contact' },
 ]
 
@@ -61,7 +62,7 @@ export default function App() {
       const y = window.scrollY
       setScrollY(y)
       setShowTop(y > 500)
-      const sections = ['home', 'about', 'skills', 'projects', 'contact']
+      const sections = ['home', 'about', 'skills', 'projects', 'work-with-me', 'contact']
       const offset = window.innerHeight / 3
       let current = 'home'
       for (const id of sections) {

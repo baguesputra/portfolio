@@ -132,8 +132,25 @@ h1, h2, h3, h4 {
 }
 
 .section {
-  padding: 110px 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px 0;
   position: relative;
+}
+
+@media (max-width: 768px) {
+  .section {
+    min-height: auto;
+    padding: 80px 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding: 60px 0;
+  }
 }
 
 .section-head {
@@ -1093,9 +1110,8 @@ h1, h2, h3, h4 {
   display: block;
 }
 
-/* ============ EXPERIENCE TIMELINE ============ */
+/* ============ EXPERIENCE CARDS ============ */
 .experience {
-  max-width: 820px;
   margin-top: 72px;
 }
 
@@ -1139,191 +1155,92 @@ h1, h2, h3, h4 {
   animation: ping 1.8s infinite;
 }
 
-.timeline {
-  position: relative;
+.experience-grid {
   display: grid;
-  gap: 28px;
-  padding-left: 30px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
 }
 
-.timeline::before {
-  content: '';
-  position: absolute;
-  left: 12px;
-  top: 8px;
-  bottom: 8px;
-  width: 4px;
-  background: linear-gradient(180deg, var(--primary), var(--secondary));
-  border-radius: 2px;
+@media (max-width: 900px) {
+  .experience-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
-.timeline-progress {
-  position: absolute;
-  left: 10px;
-  top: 8px;
-  width: 4px;
-  height: 8px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, var(--primary), var(--secondary));
-  box-shadow: 0 0 12px rgba(30, 127, 240, 0.5);
-  will-change: height;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.timeline-item {
+.experience-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 24px 28px;
+  padding: 28px;
   opacity: 0;
   transform: translateY(24px);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s, box-shadow 0.4s;
-  border-left: 4px solid transparent;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
-.timeline.started .timeline-item {
-  animation: tl-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  animation-delay: var(--d, 0ms);
-}
-
-@keyframes tl-in {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.timeline-item:hover {
-  transform: translateX(12px) translateY(-6px);
-  border-color: rgba(43, 90, 160, 0.5);
-  box-shadow: 0 24px 48px rgba(19, 46, 88, 0.18);
-  border-left-color: var(--secondary);
-}
-
-.timeline-item::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(260px circle at var(--sx, 50%) var(--sy, 50%), rgba(30, 127, 240, 0.13), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.4s;
-  pointer-events: none;
-}
-
-.timeline-item:hover::after {
+.experience-card.reveal.visible {
   opacity: 1;
+  transform: none;
 }
 
-.timeline-item::before {
-  content: '';
+.experience-card-accent {
   position: absolute;
-  left: -16px;
-  top: 28px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--gradient);
-  box-shadow: 0 0 0 4px rgba(30, 127, 240, 0.16);
-  transform: scale(0.8);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s;
-  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--pc, var(--gradient));
+  opacity: 0.9;
 }
 
-.timeline.started .timeline-item::before {
-  animation: dot-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  animation-delay: calc(var(--d, 0ms) + 150ms);
+.experience-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
 }
 
-@keyframes dot-in {
-  from { transform: scale(0.8); }
-  to { transform: scale(1); }
-}
-
-.timeline-item:hover::before {
-  transform: scale(1.2);
-  box-shadow: 0 0 0 8px rgba(30, 127, 240, 0.25), 0 0 24px rgba(30, 127, 240, 0.35);
-}
-
-.timeline-item:hover .timeline-company {
-  background: var(--gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.timeline-arrow {
-  position: absolute;
-  top: 50%;
-  right: 24px;
-  transform: translate(-12px, -50%);
-  color: var(--secondary);
-  font-size: 1.25rem;
-  font-weight: 700;
-  opacity: 0;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-  z-index: 3;
-}
-
-.timeline-item:hover .timeline-arrow {
-  opacity: 1;
-  transform: translate(0, -50%);
-}
-
-.timeline-period {
+.experience-period {
   font-family: var(--font-mono);
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--secondary);
+  display: block;
+  margin-bottom: 6px;
 }
 
-.timeline-company {
-  font-size: 1.2rem;
+.experience-company {
+  font-size: 1.15rem;
   font-weight: 700;
-  margin-top: 4px;
+  margin-bottom: 4px;
   letter-spacing: -0.5px;
 }
 
-.timeline-role {
+.experience-role {
   color: var(--text-dim);
   font-size: 0.96rem;
   font-weight: 500;
-  margin-top: 2px;
 }
 
-.timeline-points {
-  margin-top: 8px;
-  padding-left: 20px;
-  display: grid;
-  gap: 6px;
-}
-
-.timeline-points li {
-  font-size: 0.9rem;
-  color: var(--text-dim);
-  line-height: 1.7;
-  position: relative;
-  padding-left: 24px;
-}
-
-.timeline-points li::before {
-  content: '▸';
-  position: absolute;
-  left: 8px;
-  color: var(--secondary);
+.experience-short {
+  font-family: var(--font-mono);
   font-size: 0.75rem;
-}
-
-.timeline-points li::marker {
-  color: transparent;
-}
-
-.timeline-tag {
+  color: var(--text-faint);
+  background: rgba(19, 46, 88, 0.05);
+  padding: 4px 10px;
+  border-radius: 100px;
+  white-space: nowrap;
   align-self: flex-start;
-  margin-top: 10px;
+}
+
+.experience-tag {
+  align-self: flex-start;
+  margin-top: -8px;
+  margin-bottom: 12px;
   font-family: var(--font-mono);
   font-size: 0.76rem;
   color: var(--text-dim);
@@ -1333,6 +1250,73 @@ h1, h2, h3, h4 {
   border-radius: 100px;
   font-weight: 500;
 }
+
+.experience-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.experience-tech-item {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  background: rgba(19, 46, 88, 0.04);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 6px;
+  transition: border-color 0.3s, color 0.3s;
+}
+
+.experience-card:hover .experience-tech-item {
+  border-color: var(--pc, var(--primary));
+  color: var(--pc, var(--primary));
+}
+
+.experience-points {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(19, 46, 88, 0.12);
+  display: grid;
+  gap: 8px;
+}
+
+.experience-points li {
+  font-size: 0.88rem;
+  color: var(--text-dim);
+  line-height: 1.6;
+  position: relative;
+  padding-left: 20px;
+}
+
+.experience-points li::before {
+  content: '▸';
+  position: absolute;
+  left: 4px;
+  color: var(--pc, var(--secondary));
+  font-size: 0.7rem;
+}
+
+.experience-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--pc, rgba(43, 90, 160, 0.5));
+  box-shadow: 0 24px 48px rgba(19, 46, 88, 0.18), 0 0 40px var(--pc-glow, rgba(43, 90, 160, 0.12));
+}
+
+.experience-card:hover .experience-company {
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* accent colors for experience cards */
+.accent-indigo { --pc: #6366f1; --pc-glow: rgba(99, 102, 241, 0.2); }
+.accent-green  { --pc: #22c55e; --pc-glow: rgba(34, 197, 94, 0.2); }
+.accent-amber  { --pc: #f59e0b; --pc-glow: rgba(245, 158, 11, 0.2); }
+.accent-violet { --pc: #7c5cff; --pc-glow: rgba(124, 92, 255, 0.2); }
+.accent-blue   { --pc: #2563eb; --pc-glow: rgba(37, 99, 235, 0.2); }
 
 /* ============ SKILLS ============ */
 .skills-grid {
@@ -2081,6 +2065,7 @@ h1, h2, h3, h4 {
 
 /* ============ WORK WITH ME ============ */
 .work-with-me {
+  min-height: auto;
   background: linear-gradient(180deg, transparent, rgba(43, 90, 160, 0.03) 40%, transparent);
 }
 

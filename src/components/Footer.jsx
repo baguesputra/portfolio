@@ -9,11 +9,8 @@ export default function Footer() {
           <span className="brand-dot" /> bagues<em>putra</em>
         </p>
         <p className="footer-meta">
-          Designed &amp; built with React · <span className="gradient-text">Bagues Putra Tawaqqal</span> © {year}
+          Designed & built with React · <span className="gradient-text">Bagues Putra Tawaqqal</span> © {year}
         </p>
-        <Magnetic as="button" className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Back to top">
-          ↑
-        </Magnetic>
       </div>
     </footer>
   )
