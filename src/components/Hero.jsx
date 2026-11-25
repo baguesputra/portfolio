@@ -1,179 +1,310 @@
-import { useRef } from 'react'
-import { useTyped, useParallax, useParticleNetwork, useHeroFade } from '../hooks/useEffects.js'
+import { useRef, useState } from 'react'
+import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'framer-motion'
+import {
+  ArrowRight,
+  Check,
+  Copy,
+  FileDown,
+  MapPin,
+  Terminal,
+  Layers,
+  Activity,
+} from 'lucide-react'
+import { profile, socials } from '../data/portfolio.js'
 import Magnetic from './Magnetic.jsx'
-import { socials } from '../data/portfolio.js'
+import SplitWords from './SplitWords.jsx'
+import SocialIcon from './SocialIcon.jsx'
 
-const roles = [
-  'Full Stack Developer',
-  'IT Coordinator',
-  'Laravel & React Specialist',
-  'Node.js Developer',
-  'Network & Server Enthusiast',
-  'Problem Solver',
+const telemetryTabs = [
+  { id: 'overview', label: 'overview.ts', icon: Terminal },
+  { id: 'architecture', label: 'architecture.yml', icon: Layers },
+  { id: 'impact', label: 'impact.metrics', icon: Activity },
 ]
 
-function SocialIcon({ name }) {
-  const paths = {
-    github: 'M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.35.96.11-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.77 1.05.77 2.12v3.14c0 .3.21.67.8.55A11.51 11.51 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z',
-    linkedin: 'M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.44-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29ZM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13ZM7.12 20.45H3.55V9h3.57v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.22.79 24 1.77 24h20.45c.98 0 1.78-.78 1.78-1.72V1.72C24 .77 23.2 0 22.22 0Z',
-    twitter: 'M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.58-6.63 7.58H.47l8.6-9.83L0 1.15h7.59l5.24 6.93 6.07-6.93Zm-1.29 19.5h2.04L6.49 3.24H4.3l13.31 17.41Z',
-    instagram: 'M12 2.16c3.2 0 3.58.01 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.64.07-4.85.07s-3.58-.01-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16Zm0 3.68a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32Zm0 10.16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.41-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88Z',
-  }
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d={paths[name]} />
-    </svg>
-  )
-}
-
 export default function Hero() {
-  const typed = useTyped(roles)
-  const year = new Date().getFullYear()
-  const bgRef = useRef(null)
-  const canvasRef = useRef(null)
-  const contentRef = useRef(null)
-  useParallax(bgRef)
-  useParticleNetwork(canvasRef)
-  useHeroFade(contentRef)
+  const [activeTab, setActiveTab] = useState('overview')
+  const [copied, setCopied] = useState(false)
+  const heroRef = useRef(null)
+  const prefersReduced = useReducedMotion()
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  })
+
+  const gridY = useTransform(scrollYProgress, [0, 1], ['0%', '18%'])
+  const glowScale = useTransform(scrollYProgress, [0, 1], [1, 1.18])
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.25])
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2200)
+    } catch {
+      window.location.href = `mailto:${profile.email}`
+    }
+  }
 
   return (
-    <section className="hero" id="home">
-      <div className="hero-bg" ref={bgRef}>
-        <span className="parallax-layer" data-depth="26"><span className="orb orb-1" /></span>
-        <span className="parallax-layer" data-depth="42"><span className="orb orb-2" /></span>
-        <span className="parallax-layer" data-depth="16"><span className="orb orb-3" /></span>
-        <span className="parallax-layer" data-depth="12"><span className="hero-grid" /></span>
-        <canvas ref={canvasRef} className="particle-canvas" />
+    <section className="section hero" id="home" ref={heroRef}>
+      <div className="hero-backdrop" aria-hidden="true">
+        <motion.div
+          className="hero-grid-bg"
+          style={prefersReduced ? undefined : { y: gridY }}
+        />
+        <motion.div
+          className="hero-ambient-orb orb-primary"
+          style={prefersReduced ? undefined : { scale: glowScale }}
+        />
+        <div className="hero-ambient-orb orb-secondary" />
       </div>
 
-      <div className="container hero-content" ref={contentRef}>
+      <motion.div
+        className="container hero-grid-layout"
+        style={prefersReduced ? undefined : { opacity: contentOpacity }}
+      >
         <div className="hero-left">
-          <div className="availability-row">
-            <span className="availability">
-              <span className="status-dot" />
-              Available for freelance & contract
+          <motion.div
+            className="hero-badges"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <span className="status-pill">
+              <span className="pulse-dot" />
+              {profile.status}
             </span>
-            <span className="availability-detail">
-              <span className="detail-icon">🌐</span>
-              UTC+7 (WIB) · Overlap: US Morning / EU Afternoon
+            <span className="meta-pill">
+              <MapPin size={13} strokeWidth={2} aria-hidden="true" />
+              {profile.location} · {profile.timezone}
             </span>
-          </div>
+          </motion.div>
 
-          <h1 className="hero-title">
-            Hi, I&apos;m <span className="gradient-text">Bagues Putra Tawaqqal</span>
-          </h1>
+          <SplitWords as="h1" className="hero-title">
+            {profile.name}
+          </SplitWords>
 
-          <div className="hero-type">
-            <span className="type-label">&lt;</span>
-            <span className="typed-text">{typed}</span>
-            <span className="type-cursor" />
-            <span className="type-label">&gt;</span>
-          </div>
+          <motion.p
+            className="hero-subtitle"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <span className="gradient-text">{profile.role}</span>
+          </motion.p>
 
-          <p className="hero-desc">
-            IT Coordinator &amp; Full Stack Developer crafting scalable web applications
-            with <strong>Laravel, React, Next.js &amp; Node.js</strong> — backed by a passion
-            for network &amp; server infrastructure.
-          </p>
+          <motion.p
+            className="hero-bio"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.26, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {profile.heroBio}
+          </motion.p>
 
-          <div className="hero-actions">
+          <motion.div
+            className="hero-cta-group"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.34, ease: [0.16, 1, 0.3, 1] }}
+          >
             <Magnetic className="btn btn-primary" href="#projects">
-              View My Work
-              <span>↓</span>
+              <span>Explore Flagship Systems</span>
+              <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
             </Magnetic>
-            <Magnetic className="btn btn-ghost" href="#contact">
-              Contact Me
-            </Magnetic>
-            <Magnetic className="btn btn-ghost" href="/Bagues-Putra-Tawaqqal-Resume.pdf" download>
-              Download Resume
-              <span>⬇</span>
-            </Magnetic>
-          </div>
 
-          <div className="hero-socials">
-            {socials.map((s) => (
-              <Magnetic
+            <Magnetic
+              className="btn btn-ghost"
+              href={profile.resumeUrl}
+              download="Resume-Bagues-Putra-Tawaqqal.pdf"
+            >
+              <FileDown size={16} strokeWidth={1.85} aria-hidden="true" />
+              <span>Download Resume</span>
+            </Magnetic>
+
+            <Magnetic
+              as="button"
+              type="button"
+              className="btn btn-subtle"
+              onClick={copyEmail}
+              aria-label="Copy recruiter email address"
+            >
+              {copied ? (
+                <>
+                  <Check size={15} strokeWidth={2.2} className="text-emerald" />
+                  <span>Email Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy size={15} strokeWidth={1.85} />
+                  <span>Copy Email</span>
+                </>
+              )}
+            </Magnetic>
+          </motion.div>
+
+          <motion.div
+            className="hero-social-row"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.44 }}
+          >
+            {socials.slice(0, 2).map((s) => (
+              <a
                 key={s.label}
-                className="social-btn"
+                className="hero-social-pill"
                 href={s.url}
                 target="_blank"
                 rel="noreferrer"
-                aria-label={s.label}
-                title={s.label}
               >
-                <SocialIcon name={s.icon} />
-              </Magnetic>
+                <SocialIcon name={s.icon} size={15} />
+                <span>{s.label}</span>
+              </a>
             ))}
-          </div>
+            <span className="hero-social-note">{profile.workMode}</span>
+          </motion.div>
         </div>
 
-        <div className="hero-right">
-          <div className="terminal-card">
-            <div className="terminal-head">
-              <span className="t-dot red" />
-              <span className="t-dot amber" />
-              <span className="t-dot green" />
-              <span className="terminal-title">developer.ts</span>
+        <motion.div
+          className="hero-right"
+          initial={{ opacity: 0, y: 24, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.75, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <div className="telemetry-window">
+            <div className="telemetry-header">
+              <div className="window-dots" aria-hidden="true">
+                <span className="dot red" />
+                <span className="dot amber" />
+                <span className="dot green" />
+              </div>
+
+              <div className="telemetry-tabs" role="tablist" aria-label="Developer profile views">
+                {telemetryTabs.map((tab) => {
+                  const Icon = tab.icon
+                  const isActive = activeTab === tab.id
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`telemetry-tab ${isActive ? 'active' : ''}`}
+                      onClick={() => setActiveTab(tab.id)}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="hero-tab-bg"
+                          className="telemetry-tab-bg"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        />
+                      )}
+                      <Icon size={13} strokeWidth={1.85} aria-hidden="true" />
+                      <span>{tab.label}</span>
+                    </button>
+                  )
+                })}
+              </div>
             </div>
-            <div className="terminal-body">
-              <p><span className="kw">const</span> <span className="fn">developer</span> = <span className="br">{"{"}</span></p>
-              <p className="indent1"><span className="prop">name</span>: <span className="str">'Bagues Putra Tawaqqal'</span>,</p>
-              <p className="indent1"><span className="prop">role</span>: <span className="str">'Full Stack Developer'</span>,</p>
-              <p className="indent1"><span className="prop">stack</span>: [<span className="str">'Laravel'</span>, <span className="str">'React'</span>, <span className="str">'Next.js'</span>, <span className="str">'Node.js'</span>, <span className="str">'Go'</span>],</p>
-              <p className="indent1"><span className="prop">passion</span>: <span className="str">'Clean scalable systems'</span>,</p>
-              <p className="indent1"><span className="prop">coffee</span>: <span className="bool">true</span>,</p>
-              <p className="indent1"><span className="prop">hiring</span>: <span className="bool">true</span>,</p>
-              <p className="indent1"><span className="prop">hireMe</span>: <span className="kw">async</span> () =&gt; <span className="br">{"{"}</span></p>
-              <p className="indent2"><span className="kw">return</span> <span className="str">'Let\'s build something great'</span></p>
-              <p className="indent1"><span className="br">{"}"}</span></p>
-              <p><span className="br">{"}"}</span>;</p>
-              <p className="prompt-line"><span className="prompt">➜</span> <span className="cmd">bagues.run(<span className="str">'collaboration'</span>)</span></p>
-              <p className="prompt-line out"><span className="ok">✓</span> ready_to_hire: <span className="bool">true</span></p>
+
+            <div className="telemetry-profile-strip">
+              <div className="portrait-frame">
+                <img src={profile.avatar} alt={profile.name} className="portrait-img" />
+              </div>
+              <div className="telemetry-identity">
+                <strong>{profile.name}</strong>
+                <span>IT Programmer @ {profile.currentCompany}</span>
+              </div>
+              <span className="telemetry-live-badge">4+ YRS EXP</span>
+            </div>
+
+            <div className="telemetry-body">
+              <AnimatePresence mode="wait">
+                {activeTab === 'overview' && (
+                  <motion.div
+                    key="overview"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.22 }}
+                    className="code-block"
+                  >
+                    <p><span className="c-kw">const</span> <span className="c-fn">engineer</span> = {'{'}</p>
+                    <p className="c-ind"><span className="c-prop">focus</span>: [<span className="c-str">&apos;Backend&apos;</span>, <span className="c-str">&apos;Full-Stack&apos;</span>, <span className="c-str">&apos;Infra&apos;</span>],</p>
+                    <p className="c-ind"><span className="c-prop">languages</span>: [<span className="c-str">&apos;PHP&apos;</span>, <span className="c-str">&apos;TypeScript&apos;</span>, <span className="c-str">&apos;Python&apos;</span>, <span className="c-str">&apos;Go&apos;</span>],</p>
+                    <p className="c-ind"><span className="c-prop">frameworks</span>: [<span className="c-str">&apos;Laravel 13&apos;</span>, <span className="c-str">&apos;React&apos;</span>, <span className="c-str">&apos;Next.js&apos;</span>, <span className="c-str">&apos;Django&apos;</span>],</p>
+                    <p className="c-ind"><span className="c-prop">databases</span>: [<span className="c-str">&apos;PostgreSQL&apos;</span>, <span className="c-str">&apos;MySQL&apos;</span>, <span className="c-str">&apos;Redis&apos;</span>],</p>
+                    <p className="c-ind"><span className="c-prop">infra</span>: [<span className="c-str">&apos;Linux&apos;</span>, <span className="c-str">&apos;Docker&apos;</span>, <span className="c-str">&apos;GitLab&apos;</span>, <span className="c-str">&apos;MikroTik&apos;</span>],</p>
+                    <p className="c-ind"><span className="c-prop">openToHire</span>: <span className="c-bool">true</span></p>
+                    <p>{'};'}</p>
+                  </motion.div>
+                )}
+
+                {activeTab === 'architecture' && (
+                  <motion.div
+                    key="architecture"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.22 }}
+                    className="arch-stack-list"
+                  >
+                    <div className="arch-row">
+                      <span className="arch-layer">API &amp; Domain</span>
+                      <span className="arch-val">Laravel 13 · Node/Express · Django · FastAPI</span>
+                    </div>
+                    <div className="arch-row">
+                      <span className="arch-layer">Modern Frontend</span>
+                      <span className="arch-val">React 19 · Next.js · Inertia.js · Tailwind</span>
+                    </div>
+                    <div className="arch-row">
+                      <span className="arch-layer">Data &amp; Async</span>
+                      <span className="arch-val">PostgreSQL · MySQL · Redis · Celery 5</span>
+                    </div>
+                    <div className="arch-row">
+                      <span className="arch-layer">Auth &amp; Security</span>
+                      <span className="arch-val">JWT · OAuth2 · SAML SSO · Spatie RBAC</span>
+                    </div>
+                    <div className="arch-row">
+                      <span className="arch-layer">Ops &amp; Network</span>
+                      <span className="arch-val">Docker · GitLab CI · Linux · Cisco/MikroTik</span>
+                    </div>
+                  </motion.div>
+                )}
+
+                {activeTab === 'impact' && (
+                  <motion.div
+                    key="impact"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.22 }}
+                    className="impact-grid"
+                  >
+                    <div className="impact-tile">
+                      <strong>4+ Years</strong>
+                      <span>Production software &amp; systems ownership</span>
+                    </div>
+                    <div className="impact-tile">
+                      <strong>5 Flagships</strong>
+                      <span>Koperasi, Tenancy, HR Payroll, Klinik, Hotel</span>
+                    </div>
+                    <div className="impact-tile">
+                      <strong>Hospital SIMRS</strong>
+                      <span>Django + SQL + IP-device integration</span>
+                    </div>
+                    <div className="impact-tile">
+                      <strong>Dev + Infra</strong>
+                      <span>GitLab CI, Linux servers &amp; VLAN/VPN networks</span>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
-
-          <div className="floating-badges">
-            <span className="f-badge badge-a">
-              <span className="f-icon">⚛️</span> React
-            </span>
-            <span className="f-badge badge-b">
-              <span className="f-icon">🐘</span> Laravel
-            </span>
-            <span className="f-badge badge-c">
-              <span className="f-icon">🚀</span> Node.js
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="hero-footer">
-        <div className="container hero-stats">
-          <div className="stat">
-            <span className="stat-num">{year - 2022}+</span>
-            <span className="stat-label">Years Coding</span>
-          </div>
-          <div className="stat-divider" />
-          <div className="stat">
-            <span className="stat-num">15+</span>
-            <span className="stat-label">Projects Built</span>
-          </div>
-          <div className="stat-divider" />
-          <div className="stat">
-            <span className="stat-num">8+</span>
-            <span className="stat-label">Tech Stacks</span>
-          </div>
-          <div className="stat-divider" />
-          <div className="stat">
-            <span className="stat-num">∞</span>
-            <span className="stat-label">Curiosity</span>
-          </div>
-        </div>
-      </div>
-
-      <a className="scroll-indicator" href="#about" aria-label="Scroll down">
-        <span className="mouse"><span className="wheel" /></span>
-        <span className="scroll-text">scroll</span>
-      </a>
+        </motion.div>
+      </motion.div>
     </section>
   )
 }

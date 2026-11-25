@@ -1,97 +1,122 @@
 import { useEffect, useState } from 'react'
-import { useMouseGlow } from './hooks/useEffects.js'
+import { MotionConfig, motion, AnimatePresence, useScroll, useSpring } from 'framer-motion'
+import { ArrowUp } from 'lucide-react'
+import { flagshipProjects } from './data/portfolio.js'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
 import About from './components/About.jsx'
-import Skills from './components/Skills.jsx'
+import Experience from './components/Experience.jsx'
 import Projects from './components/Projects.jsx'
-import WorkWithMe from './components/WorkWithMe.jsx'
+import ProjectModal from './components/ProjectModal.jsx'
+import Skills from './components/Skills.jsx'
 import Contact from './components/Contact.jsx'
 import Footer from './components/Footer.jsx'
-import Magnetic from './components/Magnetic.jsx'
 
-const sectionIds = [
-  { id: 'home', label: 'Home' },
-  { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'work-with-me', label: 'Work' },
-  { id: 'contact', label: 'Contact' },
-]
-
-function ScrollNav({ activeSection }) {
-  const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-  return (
-    <nav className="scroll-nav" aria-label="Section navigation">
-      {sectionIds.map((s) => (
-        <button
-          key={s.id}
-          className={`scroll-nav-dot ${activeSection === s.id ? 'active' : ''}`}
-          onClick={() => go(s.id)}
-          aria-label={`Go to ${s.label}`}
-          title={s.label}
-        >
-          <span className="scroll-nav-label">{s.label}</span>
-        </button>
-      ))}
-    </nav>
-  )
-}
-
-function FloatingTop({ show }) {
-  return (
-    <Magnetic
-      as="button"
-      className={`floating-top ${show ? 'visible' : ''}`}
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      aria-label="Back to top"
-    >
-      ↑
-    </Magnetic>
-  )
-}
+const sectionIds = ['home', 'about', 'experience', 'projects', 'skills', 'contact']
 
 export default function App() {
-  useMouseGlow()
-  const [scrollY, setScrollY] = useState(0)
-  const [showTop, setShowTop] = useState(false)
+  const [theme, setTheme] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('portfolio-theme') || 'dark'
+    }
+    return 'dark'
+  })
   const [activeSection, setActiveSection] = useState('home')
+  const [showTop, setShowTop] = useState(false)
+  const [selectedProject, setSelectedProject] = useState(null)
+
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 200,
+    damping: 30,
+    restDelta: 0.001,
+  })
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('portfolio-theme', theme)
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) {
+      meta.setAttribute('content', theme === 'dark' ? '#090a0f' : '#fafafa')
+    }
+  }, [theme])
 
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY
-      setScrollY(y)
-      setShowTop(y > 500)
-      const sections = ['home', 'about', 'skills', 'projects', 'work-with-me', 'contact']
-      const offset = window.innerHeight / 3
+      setShowTop(y > 520)
+
+      const offset = window.innerHeight * 0.35
       let current = 'home'
-      for (const id of sections) {
+      for (const id of sectionIds) {
         const el = document.getElementById(id)
-        if (el && el.getBoundingClientRect().top <= offset) current = id
+        if (el && el.getBoundingClientRect().top <= offset) {
+          current = id
+        }
       }
       setActiveSection(current)
     }
+
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  const openProjectById = (projectId) => {
+    const found = flagshipProjects.find((p) => p.id === projectId)
+    if (found) {
+      setSelectedProject(found)
+    } else {
+      document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
+
   return (
-    <div className="app">
-      <div className="mouse-glow" />
-      <div className="scroll-progress" style={{ width: `${scrollY > 0 ? (scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100 : 0}%` }} />
-      <Navbar activeSection={activeSection} />
-      <ScrollNav activeSection={activeSection} />
-      <main>
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <WorkWithMe />
-        <Contact />
-      </main>
-      <Footer />
-      <FloatingTop show={showTop} />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="app-shell">
+        <motion.div className="top-scroll-bar" style={{ scaleX }} aria-hidden="true" />
+
+        <Navbar
+          activeSection={activeSection}
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        />
+
+        <main>
+          <Hero />
+          <About />
+          <Experience onOpenProject={openProjectById} />
+          <Projects onSelectProject={setSelectedProject} />
+          <Skills />
+          <Contact />
+        </main>
+
+        <Footer />
+
+        <ProjectModal
+          project={selectedProject}
+          onClose={() => setSelectedProject(null)}
+        />
+
+        <AnimatePresence>
+          {showTop && (
+            <motion.button
+              type="button"
+              className="floating-top-btn"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              aria-label="Back to top"
+              initial={{ opacity: 0, y: 16, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.9 }}
+              transition={{ duration: 0.22 }}
+              whileHover={{ y: -3 }}
+              whileTap={{ scale: 0.94 }}
+            >
+              <ArrowUp size={18} strokeWidth={2} />
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
   )
 }

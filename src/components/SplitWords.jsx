@@ -1,36 +1,58 @@
 import { Children } from 'react'
-import { useInView } from '../hooks/useEffects.js'
+import { motion, useReducedMotion } from 'framer-motion'
 
-function splitNode(child, indexRef) {
-  if (typeof child === 'string' || typeof child === 'number') {
-    return String(child)
-      .split(' ')
-      .filter(Boolean)
-      .map((w, i) => {
-        const d = indexRef.current
-        indexRef.current += 1
-        return (
-          <span className="word" key={`${w}-${i}`}>
-            <span className="word-inner" style={{ ['--d']: `${d * 50}ms` }}>{w}</span>
-          </span>
-        )
-      })
-  }
-  const d = indexRef.current
-  indexRef.current += 1
-  return (
-    <span className="word" key={d}>
-      <span className="word-inner" style={{ ['--d']: `${d * 50}ms` }}>{child}</span>
-    </span>
-  )
+function buildTokens(children) {
+  const tokens = []
+  Children.forEach(children, (child) => {
+    if (typeof child === 'string' || typeof child === 'number') {
+      String(child)
+        .split(' ')
+        .filter(Boolean)
+        .forEach((word) => tokens.push({ type: 'text', value: word }))
+    } else if (child) {
+      tokens.push({ type: 'node', value: child })
+    }
+  })
+  return tokens
 }
 
-export default function SplitWords({ as: Tag = 'h2', className = '', children }) {
-  const [ref, inView] = useInView(0.5)
-  const indexRef = { current: 0 }
+export default function SplitWords({ as: Tag = 'h2', className = '', children, delayOffset = 0 }) {
+  const prefersReduced = useReducedMotion()
+  const tokens = buildTokens(children)
+  const MotionTag = motion[Tag] || motion.h2
+
+  if (prefersReduced) {
+    return <Tag className={className}>{children}</Tag>
+  }
+
   return (
-    <Tag ref={ref} className={`word-reveal ${inView ? 'started' : ''} ${className}`.trim()}>
-      {Children.map(children, (child) => splitNode(child, indexRef))}
-    </Tag>
+    <MotionTag
+      className={`word-reveal ${className}`.trim()}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.35 }}
+    >
+      {tokens.map((token, idx) => (
+        <span className="word-mask" key={idx}>
+          <motion.span
+            className="word-inner"
+            variants={{
+              hidden: { y: '115%', opacity: 0 },
+              visible: {
+                y: '0%',
+                opacity: 1,
+                transition: {
+                  duration: 0.65,
+                  delay: delayOffset + idx * 0.045,
+                  ease: [0.16, 1, 0.3, 1],
+                },
+              },
+            }}
+          >
+            {token.value}
+          </motion.span>
+        </span>
+      ))}
+    </MotionTag>
   )
 }
