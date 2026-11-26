@@ -10,7 +10,7 @@ import {
   Send,
 } from 'lucide-react'
 import { profile, socials } from '../data/portfolio.js'
-import { useSpotlight } from '../hooks/useEffects.js'
+import { useTilt3D } from '../hooks/useEffects.js'
 import SplitWords from './SplitWords.jsx'
 import SocialIcon from './SocialIcon.jsx'
 
@@ -27,7 +27,7 @@ export default function Contact() {
   const [message, setMessage] = useState('')
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState({})
-  const cardRef = useSpotlight()
+  const cardRef = useTilt3D(3)
 
   const handleCopyEmail = async () => {
     try {
@@ -85,16 +85,16 @@ export default function Contact() {
       <div className="container">
         <motion.div
           ref={cardRef}
-          className="contact-shell spotlight-surface"
+          className="contact-shell tilt3d-card spotlight-surface"
           initial={{ opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
         >
           <div className="contact-info-col">
-            <span className="section-eyebrow">05 / Recruiter Contact</span>
+            <span className="section-eyebrow">06 / Command Deck Contact</span>
             <SplitWords as="h2" className="section-title">
-              Ready to contribute to your engineering team
+              Let&apos;s build resilient software together
             </SplitWords>
             <p className="contact-lead">
               Open to Backend, Full-Stack, and IT Systems Engineering roles. Reach out directly

@@ -14,6 +14,26 @@ export const profile = {
   linkedinUrl: 'https://www.linkedin.com/in/baguesputra',
   resumeUrl: '/Resume-Bagues-Putra-Tawaqqal.pdf',
   avatar: '/profile1.png',
+  portraits: [
+    {
+      src: '/profile1.png',
+      tag: '01 / Primary',
+      title: 'Golden Hour Studio',
+      subtitle: 'Bagues Putra Tawaqqal · Banjarmasin, ID',
+    },
+    {
+      src: '/profile2.png',
+      tag: '02 / Perspective',
+      title: 'Monochrome In Motion',
+      subtitle: 'Systems & Architecture Mindset',
+    },
+    {
+      src: '/profile3.png',
+      tag: '03 / Focus',
+      title: 'Engineering Precision',
+      subtitle: 'Backend · Full-Stack · Infrastructure',
+    },
+  ],
   heroBio:
     'Software Developer with 4+ years of experience designing, building, and operating business-critical web applications and REST APIs across PHP (Laravel), JavaScript/TypeScript (Node.js, React, Next.js), and Python (Django, FastAPI)—backed by hands-on Linux, networking, and production infrastructure ownership.',
   aboutParagraphs: [
@@ -458,4 +478,29 @@ export const socials = [
   { label: 'LinkedIn', url: 'https://www.linkedin.com/in/baguesputra', icon: 'linkedin' },
   { label: 'Twitter / X', url: 'https://twitter.com/baguesputra', icon: 'twitter' },
   { label: 'Instagram', url: 'https://instagram.com/baguesputra_', icon: 'instagram' },
+]
+
+export const techSphereItems = [
+  'Laravel 13',
+  'React 19',
+  'Next.js',
+  'Node.js',
+  'TypeScript',
+  'PHP 8.4',
+  'Python',
+  'Django',
+  'FastAPI',
+  'PostgreSQL',
+  'MySQL',
+  'Redis',
+  'Docker',
+  'Celery 5',
+  'Prisma',
+  'Inertia.js',
+  'Golang',
+  'GitLab CI',
+  'Linux',
+  'MikroTik',
+  'Cisco',
+  'SAML SSO',
 ]

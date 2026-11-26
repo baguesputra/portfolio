@@ -6,10 +6,12 @@ import {
   Database,
   GitBranch,
   ShieldCheck,
+  Move,
 } from 'lucide-react'
 import { skillCategories, marqueeRowOne, marqueeRowTwo } from '../data/portfolio.js'
-import { useSpotlight } from '../hooks/useEffects.js'
+import { useTilt3D } from '../hooks/useEffects.js'
 import SplitWords from './SplitWords.jsx'
+import TechSphere3D from './TechSphere3D.jsx'
 
 const skillIcons = {
   Code2,
@@ -21,18 +23,17 @@ const skillIcons = {
 }
 
 function SkillBentoCard({ category, index }) {
-  const spotlightRef = useSpotlight()
+  const tiltRef = useTilt3D(6)
   const Icon = skillIcons[category.icon] || Code2
 
   return (
     <motion.article
-      ref={spotlightRef}
-      className="skill-bento-card spotlight-surface"
+      ref={tiltRef}
+      className="skill-bento-card tilt3d-card spotlight-surface"
       initial={{ opacity: 0, y: 22 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 0.5, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -4 }}
     >
       <div className="skill-card-head">
         <span className="bento-icon-wrap">
@@ -57,20 +58,36 @@ export default function Skills() {
     <section className="section skills-section" id="skills">
       <div className="container">
         <div className="section-head">
-          <span className="section-eyebrow">04 / Technical Arsenal</span>
+          <span className="section-eyebrow">05 / 3D Tech Constellation</span>
           <SplitWords as="h2" className="section-title">
             Full-stack toolkit backed by infrastructure mastery
           </SplitWords>
           <p className="section-sub">
-            Core languages, frameworks, databases, and networking systems used daily
-            across enterprise production environments.
+            Interactive 3D skill sphere and structured competency matrix synced from my resume—covering
+            languages, frameworks, databases, CI/CD, and network infrastructure.
           </p>
         </div>
 
-        <div className="skills-bento-grid">
-          {skillCategories.map((cat, idx) => (
-            <SkillBentoCard key={cat.title} category={cat} index={idx} />
-          ))}
+        <div className="skills-spatial-split">
+          <motion.div
+            className="skills-sphere-panel"
+            initial={{ opacity: 0, scale: 0.94 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <TechSphere3D />
+            <div className="sphere-hint">
+              <Move size={13} aria-hidden="true" />
+              <span>Move pointer across the globe to steer 3D rotation</span>
+            </div>
+          </motion.div>
+
+          <div className="skills-bento-grid">
+            {skillCategories.map((cat, idx) => (
+              <SkillBentoCard key={cat.title} category={cat} index={idx} />
+            ))}
+          </div>
         </div>
       </div>
 

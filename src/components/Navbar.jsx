@@ -5,15 +5,15 @@ import { profile } from '../data/portfolio.js'
 import Magnetic from './Magnetic.jsx'
 
 const navLinks = [
-  { id: 'home', label: 'Overview' },
-  { id: 'about', label: 'About' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'home', num: '01', label: 'Overview' },
+  { id: 'about', num: '02', label: 'Identity' },
+  { id: 'experience', num: '03', label: 'Experience' },
+  { id: 'projects', num: '04', label: 'Systems' },
+  { id: 'skills', num: '05', label: 'Arsenal' },
+  { id: 'contact', num: '06', label: 'Contact' },
 ]
 
-export default function Navbar({ activeSection, theme, onToggleTheme }) {
+export default function Navbar({ activeSection, theme, onToggleTheme, onScrollTo }) {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
 
@@ -33,17 +33,21 @@ export default function Navbar({ activeSection, theme, onToggleTheme }) {
 
   const go = (id) => {
     setOpen(false)
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+    if (onScrollTo) {
+      onScrollTo(id)
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+    }
   }
 
   return (
     <>
       <header className={`navbar-wrap ${scrolled ? 'is-scrolled' : ''}`}>
         <motion.div
-          className="navbar-pill"
-          initial={{ y: -24, opacity: 0 }}
+          className="navbar-pill spatial-dock"
+          initial={{ y: -26, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
         >
           <button
             type="button"
@@ -71,9 +75,10 @@ export default function Navbar({ activeSection, theme, onToggleTheme }) {
                     <motion.span
                       layoutId="nav-active-pill"
                       className="nav-active-pill"
-                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     />
                   )}
+                  <span className="nav-link-num">{link.num}</span>
                   <span className="nav-link-label">{link.label}</span>
                 </button>
               )
@@ -85,8 +90,8 @@ export default function Navbar({ activeSection, theme, onToggleTheme }) {
               type="button"
               className="theme-toggle"
               onClick={onToggleTheme}
-              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} atmosphere`}
+              title={`Switch to ${theme === 'dark' ? 'Warm Ivory' : 'Warm Obsidian'} mode`}
             >
               <AnimatePresence mode="wait" initial={false}>
                 {theme === 'dark' ? (
@@ -157,7 +162,7 @@ export default function Navbar({ activeSection, theme, onToggleTheme }) {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: idx * 0.04, duration: 0.3 }}
                 >
-                  <span className="mobile-link-index">0{idx + 1}</span>
+                  <span className="mobile-link-index">{link.num}</span>
                   <span>{link.label}</span>
                 </motion.button>
               ))}

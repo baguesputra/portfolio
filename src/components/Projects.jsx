@@ -1,8 +1,8 @@
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, Maximize2, ChevronDown, ChevronUp, FolderGit2 } from 'lucide-react'
 import { flagshipProjects, archiveProjects } from '../data/portfolio.js'
-import { useSpotlight } from '../hooks/useEffects.js'
+import { useTilt3D } from '../hooks/useEffects.js'
 import SplitWords from './SplitWords.jsx'
 import ProjectPreview from './ProjectPreview.jsx'
 import SocialIcon from './SocialIcon.jsx'
@@ -10,88 +10,121 @@ import SocialIcon from './SocialIcon.jsx'
 const flagshipCategories = ['All', 'Fullstack', 'Backend']
 const archiveCategories = ['All', 'Fullstack', 'Backend', 'Frontend']
 
-function FlagshipCard({ project, index, featured, onOpenModal }) {
-  const spotlightRef = useSpotlight()
+function StackingDeckCard({ project, index, total, isStackMode, onOpenModal }) {
+  const cardWrapRef = useRef(null)
+  const previewTiltRef = useTilt3D(5)
+  const prefersReduced = useReducedMotion()
+
+  const { scrollYProgress } = useScroll({
+    target: cardWrapRef,
+    offset: ['start start', 'end start'],
+  })
+
+  const targetScale = 1 - (total - 1 - index) * 0.03
+  const scale = useTransform(scrollYProgress, [0, 1], [1, targetScale])
+  const rotateX = useTransform(scrollYProgress, [0, 1], [0, -2.5])
+  const dimOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.86])
+
+  const useSticky = isStackMode && !prefersReduced
+  const numLabel = String(index + 1).padStart(2, '0')
 
   return (
-    <motion.article
-      ref={spotlightRef}
-      layout
-      className={`flagship-card spotlight-surface accent-${project.accent} ${featured ? 'is-featured' : ''}`}
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.55, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -4 }}
+    <div
+      ref={cardWrapRef}
+      className={`deck-card-slot ${useSticky ? 'is-sticky-slot' : ''}`}
+      style={useSticky ? { top: `${88 + index * 18}px` } : undefined}
     >
-      <div className="flagship-preview-col">
-        <ProjectPreview project={project} />
-      </div>
-
-      <div className="flagship-info-col">
-        <div className="flagship-top-row">
-          <span className="flagship-badge">{project.badge}</span>
-          <span className="flagship-cat">{project.category}</span>
+      <motion.article
+        className={`deck-card accent-${project.accent}`}
+        style={
+          useSticky
+            ? {
+                scale,
+                rotateX,
+                opacity: dimOpacity,
+                transformOrigin: 'top center',
+              }
+            : undefined
+        }
+        initial={{ opacity: 0, y: 32 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.14 }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <div
+          ref={previewTiltRef}
+          className="deck-preview-stage tilt3d-card"
+          data-cursor="CASE STUDY"
+          onClick={() => onOpenModal(project)}
+        >
+          <ProjectPreview project={project} />
         </div>
 
-        <h3 className="flagship-title">{project.title}</h3>
-        <p className="flagship-subtitle">{project.subtitle}</p>
-        <p className="flagship-summary">{project.summary}</p>
+        <div className="deck-info-col">
+          <div className="deck-top-row">
+            <span className="deck-index">{numLabel}</span>
+            <span className="flagship-badge">{project.badge}</span>
+            <span className="flagship-cat">{project.category}</span>
+          </div>
 
-        <ul className="flagship-highlights">
-          {project.highlights.slice(0, 3).map((item, idx) => (
-            <li key={idx}>{item}</li>
-          ))}
-        </ul>
+          <h3 className="deck-title">{project.title}</h3>
+          <p className="deck-subtitle">{project.subtitle}</p>
+          <p className="deck-summary">{project.summary}</p>
 
-        <div className="flagship-tech">
-          {project.tech.slice(0, 6).map((t) => (
-            <span key={t} className="tech-pill">
-              {t}
-            </span>
-          ))}
-          {project.tech.length > 6 && (
-            <span className="tech-pill">+{project.tech.length - 6}</span>
-          )}
+          <ul className="flagship-highlights">
+            {project.highlights.slice(0, 3).map((item, idx) => (
+              <li key={idx}>{item}</li>
+            ))}
+          </ul>
+
+          <div className="flagship-tech">
+            {project.tech.slice(0, 6).map((t) => (
+              <span key={t} className="tech-pill">
+                {t}
+              </span>
+            ))}
+            {project.tech.length > 6 && (
+              <span className="tech-pill">+{project.tech.length - 6}</span>
+            )}
+          </div>
+
+          <div className="flagship-actions">
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => onOpenModal(project)}
+            >
+              <Maximize2 size={14} />
+              <span>Case Study &amp; Architecture</span>
+            </button>
+
+            <a
+              className="btn btn-ghost btn-sm"
+              href={project.repo}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <SocialIcon name="github" size={14} />
+              <span>GitHub Repo</span>
+              <ArrowUpRight size={14} />
+            </a>
+          </div>
         </div>
-
-        <div className="flagship-actions">
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={() => onOpenModal(project)}
-          >
-            <Maximize2 size={14} />
-            <span>Case Study &amp; Architecture</span>
-          </button>
-
-          <a
-            className="btn btn-ghost btn-sm"
-            href={project.repo}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <SocialIcon name="github" size={14} />
-            <span>GitHub Repo</span>
-            <ArrowUpRight size={14} />
-          </a>
-        </div>
-      </div>
-    </motion.article>
+      </motion.article>
+    </div>
   )
 }
 
 function ArchiveCard({ project, index }) {
-  const spotlightRef = useSpotlight()
+  const tiltRef = useTilt3D(5)
 
   return (
     <motion.article
-      ref={spotlightRef}
-      className="archive-card spotlight-surface"
+      ref={tiltRef}
+      className="archive-card tilt3d-card spotlight-surface"
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: index * 0.03 }}
-      whileHover={{ y: -3 }}
     >
       <div className="archive-card-head">
         <span className="archive-cat">{project.category}</span>
@@ -127,6 +160,15 @@ export default function Projects({ onSelectProject }) {
   const [flagshipFilter, setFlagshipFilter] = useState('All')
   const [showArchive, setShowArchive] = useState(false)
   const [archiveFilter, setArchiveFilter] = useState('All')
+  const [isDesktop, setIsDesktop] = useState(true)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 961px)')
+    const sync = () => setIsDesktop(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
 
   const visibleFlagships =
     flagshipFilter === 'All'
@@ -138,18 +180,20 @@ export default function Projects({ onSelectProject }) {
       ? archiveProjects
       : archiveProjects.filter((p) => p.category === archiveFilter)
 
+  const isStackMode = isDesktop && flagshipFilter === 'All'
+
   return (
     <section className="section projects-section" id="projects">
       <div className="container">
         <div className="projects-header-row">
           <div className="section-head">
-            <span className="section-eyebrow">03 / Flagship Systems</span>
+            <span className="section-eyebrow">04 / 3D Flagship Systems Deck</span>
             <SplitWords as="h2" className="section-title">
-              Enterprise platforms &amp; backend architectures built for real workflows
+              Enterprise platforms &amp; backend engines showcased in spatial depth
             </SplitWords>
             <p className="section-sub">
-              Featuring 5 core systems across Cooperative Finance, Mall Tenancy, HR &amp; Payroll,
-              Clinic Management, and Async Hotel Operations—complete with interactive previews and GitHub links.
+              Scroll through the 5 Flagship Systems stacking deck—featuring Koperasi App&apos;s
+              production screenshots alongside interactive UI previews for Tenancy, HR Payroll, Klinik, and Hotel.
             </p>
           </div>
 
@@ -179,13 +223,14 @@ export default function Projects({ onSelectProject }) {
           </div>
         </div>
 
-        <div className="flagship-grid">
+        <div className={`stacking-deck ${isStackMode ? 'is-stack-active' : ''}`}>
           {visibleFlagships.map((project, idx) => (
-            <FlagshipCard
+            <StackingDeckCard
               key={project.id}
               project={project}
               index={idx}
-              featured={flagshipFilter === 'All' && idx === 0}
+              total={visibleFlagships.length}
+              isStackMode={isStackMode}
               onOpenModal={onSelectProject}
             />
           ))}

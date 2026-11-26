@@ -2,25 +2,30 @@ import { useRef } from 'react'
 import { motion, useScroll, useSpring, useReducedMotion } from 'framer-motion'
 import { Briefcase, MapPin, ArrowUpRight } from 'lucide-react'
 import { experiences } from '../data/portfolio.js'
-import { useSpotlight } from '../hooks/useEffects.js'
+import { useTilt3D } from '../hooks/useEffects.js'
 import SplitWords from './SplitWords.jsx'
 
 function ExperienceItem({ exp, index, onOpenProject }) {
-  const spotlightRef = useSpotlight()
+  const tiltRef = useTilt3D(4)
+  const chapterNum = String(index + 1).padStart(2, '0')
 
   return (
     <motion.div
       className="timeline-entry"
-      initial={{ opacity: 0, y: 28 }}
+      initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.55, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
+      viewport={{ once: true, amount: 0.18 }}
+      transition={{ duration: 0.55, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
     >
       <div className={`timeline-node ${exp.current ? 'is-current' : ''}`} aria-hidden="true">
         <span className="timeline-node-core" />
       </div>
 
-      <article ref={spotlightRef} className={`exp-card spotlight-surface accent-${exp.accent}`}>
+      <article ref={tiltRef} className={`exp-card tilt3d-card spotlight-surface accent-${exp.accent}`}>
+        <span className="exp-chapter-watermark" aria-hidden="true">
+          {chapterNum}
+        </span>
+
         <header className="exp-card-header">
           <div>
             <div className="exp-meta-top">
@@ -91,13 +96,13 @@ export default function Experience({ onOpenProject }) {
     <section className="section experience-section" id="experience">
       <div className="container">
         <div className="section-head">
-          <span className="section-eyebrow">02 / Career Journey</span>
+          <span className="section-eyebrow">03 / Career Chapters</span>
           <SplitWords as="h2" className="section-title">
             4+ years shipping production systems &amp; leading IT operations
           </SplitWords>
           <p className="section-sub">
             Synchronized directly from my resume—spanning property tech, hospital SIMRS,
-            enterprise modernization, freelance builds, and international internship.
+            enterprise modernization, freelance engineering, and international internship.
           </p>
         </div>
 

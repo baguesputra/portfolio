@@ -20,6 +20,62 @@ export function useSpotlight() {
   return ref
 }
 
+export function useTilt3D(maxDeg = 7) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (window.matchMedia('(hover: none)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    let raf = null
+    let targetRx = 0
+    let targetRy = 0
+    let currentRx = 0
+    let currentRy = 0
+
+    const update = () => {
+      currentRx += (targetRx - currentRx) * 0.16
+      currentRy += (targetRy - currentRy) * 0.16
+      el.style.setProperty('--rx', `${currentRx.toFixed(2)}deg`)
+      el.style.setProperty('--ry', `${currentRy.toFixed(2)}deg`)
+      if (Math.abs(targetRx - currentRx) > 0.05 || Math.abs(targetRy - currentRy) > 0.05) {
+        raf = requestAnimationFrame(update)
+      } else {
+        raf = null
+      }
+    }
+
+    const onMove = (e) => {
+      const r = el.getBoundingClientRect()
+      const px = (e.clientX - r.left) / r.width - 0.5
+      const py = (e.clientY - r.top) / r.height - 0.5
+      targetRx = -py * maxDeg * 2
+      targetRy = px * maxDeg * 2
+      el.style.setProperty('--sx', `${e.clientX - r.left}px`)
+      el.style.setProperty('--sy', `${e.clientY - r.top}px`)
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+
+    const onLeave = () => {
+      targetRx = 0
+      targetRy = 0
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+
+    el.addEventListener('mousemove', onMove, { passive: true })
+    el.addEventListener('mouseleave', onLeave)
+    return () => {
+      el.removeEventListener('mousemove', onMove)
+      el.removeEventListener('mouseleave', onLeave)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [maxDeg])
+
+  return ref
+}
+
 export function useInView(threshold = 0.25) {
   const ref = useRef(null)
   const [inView, setInView] = useState(false)
