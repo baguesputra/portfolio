@@ -1,63 +1,86 @@
-import { motion } from 'framer-motion'
-import {
-  Workflow,
-  Layers,
-  Database,
-  Server,
-  FileDown,
-  Building2,
-  Mail,
-  Phone,
-  ArrowUpRight,
-} from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { Workflow, Layers, Database, Server, ShieldCheck } from 'lucide-react'
 import { profile, engineeringPillars } from '../data/portfolio.js'
-import { useCounter, useInView, useTilt3D } from '../hooks/useEffects.js'
-import SplitWords from './SplitWords.jsx'
-import Magnetic from './Magnetic.jsx'
-import PortraitFan3D from './PortraitFan3D.jsx'
+import { useSpotlight } from '../hooks/useEffects.js'
+import SectionStage from './SectionStage.jsx'
 
 const iconMap = {
   Workflow,
   Layers,
   Database,
   Server,
+  ShieldCheck,
 }
 
-function MetricCard({ metric, index, start }) {
-  const count = useCounter(metric.value, 1300, start)
+const spectrumTabs = [
+  { id: 'all', label: 'All' },
+  { id: 'dev', label: 'Software' },
+  { id: 'infra', label: 'Infrastructure' },
+]
+
+function ScrubWord({ word, progress, range }) {
+  const opacity = useTransform(progress, range, [0.22, 1])
   return (
-    <motion.div
-      className="metric-card"
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.5, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-    >
-      <span className="metric-num">
-        {count}
-        {metric.suffix}
-      </span>
-      <span className="metric-label">{metric.label}</span>
-      <span className="metric-detail">{metric.detail}</span>
-    </motion.div>
+    <motion.span className="scrub-word" style={{ opacity }}>
+      {word}{' '}
+    </motion.span>
   )
 }
 
-function PillarCard({ pillar, index }) {
-  const tiltRef = useTilt3D(7)
+function ScrollScrubThesis({ text }) {
+  const thesisRef = useRef(null)
+  const prefersReduced = useReducedMotion()
+  const words = text.split(' ').filter(Boolean)
+
+  const { scrollYProgress } = useScroll({
+    target: thesisRef,
+    offset: ['start 86%', 'end 44%'],
+  })
+
+  if (prefersReduced) {
+    return <h2 className="identity-thesis">{text}</h2>
+  }
+
+  return (
+    <h2 ref={thesisRef} className="identity-thesis scrub-thesis">
+      {words.map((word, idx) => {
+        const start = idx / words.length
+        const end = Math.min(start + 1.35 / words.length, 1)
+        return (
+          <ScrubWord
+            key={`${word}-${idx}`}
+            word={word}
+            progress={scrollYProgress}
+            range={[start, end]}
+          />
+        )
+      })}
+    </h2>
+  )
+}
+
+function IdentityModuleCard({ pillar, index }) {
+  const spotlightRef = useSpotlight()
   const Icon = iconMap[pillar.icon] || Layers
 
   return (
     <motion.article
-      ref={tiltRef}
-      className="bento-card tilt3d-card spotlight-surface"
-      initial={{ opacity: 0, y: 24 }}
+      ref={spotlightRef}
+      layout
+      className="identity-bento-card spotlight-surface"
+      initial={{ opacity: 0, y: 22 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.55, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
+      viewport={{ once: false, amount: 0.16 }}
+      transition={{ type: 'spring', stiffness: 240, damping: 24, delay: index * 0.05 }}
     >
-      <div className="bento-icon-wrap">
-        <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+      <div className="pillar-cell-top">
+        <span className="pillar-index">
+          {pillar.domain === 'dev' ? 'Software' : 'Infrastructure'}
+        </span>
+        <span className="identity-card-icon">
+          <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
+        </span>
       </div>
       <h3>{pillar.title}</h3>
       <p>{pillar.description}</p>
@@ -66,107 +89,97 @@ function PillarCard({ pillar, index }) {
 }
 
 export default function About() {
-  const [metricsRef, metricsInView] = useInView(0.25)
+  const [spectrum, setSpectrum] = useState('all')
+  const [isDesktop, setIsDesktop] = useState(true)
+  const masonryRef = useRef(null)
+  const prefersReduced = useReducedMotion()
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 960px)')
+    const sync = () => setIsDesktop(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
+  const { scrollYProgress } = useScroll({
+    target: masonryRef,
+    offset: ['start end', 'end start'],
+  })
+
+  const colAY = useTransform(scrollYProgress, [0, 1], [14, -18])
+  const colBY = useTransform(scrollYProgress, [0, 1], [34, -34])
+  const enableMasonryParallax = isDesktop && !prefersReduced && spectrum === 'all'
+
+  const visiblePillars =
+    spectrum === 'all'
+      ? engineeringPillars
+      : engineeringPillars.filter((item) => item.domain === spectrum)
+
+  const colA = visiblePillars.filter((_, idx) => idx % 2 === 0)
+  const colB = visiblePillars.filter((_, idx) => idx % 2 === 1)
 
   return (
-    <section className="section about" id="about">
+    <SectionStage id="about" className="section about-section" variant="sheet">
       <div className="container">
-        <div className="section-head">
-          <span className="section-eyebrow">02 / Identity &amp; Engineering Depth</span>
-          <SplitWords as="h2" className="section-title">
-            The engineer behind the systems—bridging business logic &amp; infrastructure
-          </SplitWords>
-        </div>
+        <div className="identity-split-grid">
+          <div className="identity-sticky-col">
+            <span className="section-eyebrow">
+              <span className="eyebrow-dot" aria-hidden="true" />
+              <span>Identity</span>
+            </span>
 
-        <div className="about-spatial-layout">
-          <motion.div
-            className="about-portrait-col"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <PortraitFan3D />
+            <ScrollScrubThesis text={profile.identityThesis} />
 
-            <aside className="recruiter-quick-strip">
-              <div className="quick-fact">
-                <Building2 size={14} aria-hidden="true" />
-                <div>
-                  <small>Current Role</small>
-                  <span>IT Programmer · {profile.currentCompany}</span>
-                </div>
-              </div>
-              <div className="quick-fact">
-                <Mail size={14} aria-hidden="true" />
-                <div>
-                  <small>Direct Email</small>
-                  <a href={`mailto:${profile.email}`}>{profile.email}</a>
-                </div>
-              </div>
-              <div className="quick-fact">
-                <Phone size={14} aria-hidden="true" />
-                <div>
-                  <small>Phone / WhatsApp</small>
-                  <a href={profile.whatsappUrl} target="_blank" rel="noreferrer">
-                    {profile.phone}
-                  </a>
-                </div>
-              </div>
-            </aside>
-          </motion.div>
-
-          <motion.div
-            className="about-story-col"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className="about-narrative">
-              {profile.aboutParagraphs.map((para, idx) => (
-                <p key={idx}>{para}</p>
-              ))}
+            <div className="filter-pills" role="tablist" aria-label="Filter discipline scope">
+              {spectrumTabs.map((tab) => {
+                const active = spectrum === tab.id
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    className={`filter-pill ${active ? 'active' : ''}`}
+                    onClick={() => setSpectrum(tab.id)}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="spectrum-tab-pill"
+                        className="filter-pill-bg"
+                        transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                      />
+                    )}
+                    <span className="filter-pill-label">{tab.label}</span>
+                  </button>
+                )
+              })}
             </div>
+          </div>
 
-            <div className="about-actions">
-              <Magnetic
-                className="btn btn-primary"
-                href={profile.resumeUrl}
-                download="Resume-Bagues-Putra-Tawaqqal.pdf"
+          <div ref={masonryRef} className="identity-masonry-col">
+            <div className="identity-masonry-grid">
+              <motion.div
+                className="identity-masonry-lane"
+                style={enableMasonryParallax ? { y: colAY } : undefined}
               >
-                <FileDown size={16} />
-                <span>Download English Resume</span>
-              </Magnetic>
-              <Magnetic
-                className="btn btn-ghost"
-                href={profile.githubUrl}
-                target="_blank"
-                rel="noreferrer"
+                {colA.map((pillar, idx) => (
+                  <IdentityModuleCard key={pillar.title} pillar={pillar} index={idx * 2} />
+                ))}
+              </motion.div>
+
+              <motion.div
+                className={`identity-masonry-lane ${spectrum === 'all' ? 'identity-masonry-col-b' : ''}`}
+                style={enableMasonryParallax ? { y: colBY } : undefined}
               >
-                <span>GitHub Repositories</span>
-                <ArrowUpRight size={16} />
-              </Magnetic>
+                {colB.map((pillar, idx) => (
+                  <IdentityModuleCard key={pillar.title} pillar={pillar} index={idx * 2 + 1} />
+                ))}
+              </motion.div>
             </div>
-
-            <div className="metrics-strip" ref={metricsRef}>
-              {profile.metrics.map((metric, idx) => (
-                <MetricCard
-                  key={metric.label}
-                  metric={metric}
-                  index={idx}
-                  start={metricsInView}
-                />
-              ))}
-            </div>
-          </motion.div>
-        </div>
-
-        <div className="pillars-grid">
-          {engineeringPillars.map((pillar, idx) => (
-            <PillarCard key={pillar.title} pillar={pillar} index={idx} />
-          ))}
+          </div>
         </div>
       </div>
-    </section>
+    </SectionStage>
   )
 }

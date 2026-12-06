@@ -1,14 +1,20 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, ArrowUpRight, Layers, CheckCircle2 } from 'lucide-react'
+import { X, ArrowUpRight, Layers, CheckCircle2, Globe } from 'lucide-react'
 import ProjectPreview from './ProjectPreview.jsx'
 import SocialIcon from './SocialIcon.jsx'
 
 export default function ProjectModal({ project, onClose }) {
+  const closeBtnRef = useRef(null)
+
   useEffect(() => {
     if (!project) return
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+
+    const focusTimer = setTimeout(() => {
+      closeBtnRef.current?.focus()
+    }, 40)
 
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose()
@@ -16,6 +22,7 @@ export default function ProjectModal({ project, onClose }) {
     window.addEventListener('keydown', onKeyDown)
 
     return () => {
+      clearTimeout(focusTimer)
       document.body.style.overflow = prevOverflow
       window.removeEventListener('keydown', onKeyDown)
     }
@@ -29,7 +36,7 @@ export default function ProjectModal({ project, onClose }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.22 }}
+          transition={{ duration: 0.2 }}
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -37,9 +44,9 @@ export default function ProjectModal({ project, onClose }) {
         >
           <motion.div
             className="modal-dialog"
-            initial={{ opacity: 0, y: 28, scale: 0.96 }}
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 18, scale: 0.97 }}
+            exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -50,17 +57,18 @@ export default function ProjectModal({ project, onClose }) {
                 <p className="modal-subtitle">{project.subtitle}</p>
               </div>
               <button
+                ref={closeBtnRef}
                 type="button"
                 className="modal-close-btn"
                 onClick={onClose}
                 aria-label="Close case study"
               >
-                <X size={18} />
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
 
-            <div className="modal-body">
-              <ProjectPreview project={project} expanded />
+            <div className="modal-body" data-lenis-prevent>
+              <ProjectPreview key={project.id} project={project} expanded />
 
               <div className="modal-details-grid">
                 <div className="modal-detail-block">
@@ -95,19 +103,49 @@ export default function ProjectModal({ project, onClose }) {
             </div>
 
             <div className="modal-footer">
-              <a
-                className="btn btn-primary"
-                href={project.repo}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <SocialIcon name="github" size={16} />
-                <span>Inspect Repository on GitHub</span>
-                <ArrowUpRight size={15} />
-              </a>
-              <button type="button" className="btn btn-ghost" onClick={onClose}>
-                Close Preview
-              </button>
+              {project.demoUrl ? (
+                <>
+                  <a
+                    className="btn btn-primary"
+                    href={project.demoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Globe size={15} aria-hidden="true" />
+                    <span>Open Live Demo</span>
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                  <a
+                    className="btn btn-ghost"
+                    href={project.repo}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <SocialIcon name="github" size={16} />
+                    <span>GitHub Repo</span>
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                  <button type="button" className="btn btn-subtle" onClick={onClose}>
+                    Close
+                  </button>
+                </>
+              ) : (
+                <>
+                  <a
+                    className="btn btn-primary"
+                    href={project.repo}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <SocialIcon name="github" size={16} />
+                    <span>Inspect Repository on GitHub</span>
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                  <button type="button" className="btn btn-ghost" onClick={onClose}>
+                    Close Preview
+                  </button>
+                </>
+              )}
             </div>
           </motion.div>
         </motion.div>

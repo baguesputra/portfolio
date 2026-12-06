@@ -1,83 +1,92 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { ArrowRight, Check, Copy, FileDown, MapPin, Sparkles } from 'lucide-react'
-import { profile, socials, marqueeRowOne } from '../data/portfolio.js'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
+import { ArrowDown, ArrowRight, FileDown } from 'lucide-react'
+import { profile } from '../data/portfolio.js'
+import { useCounter, useInView } from '../hooks/useEffects.js'
 import Magnetic from './Magnetic.jsx'
 import SplitWords from './SplitWords.jsx'
-import SocialIcon from './SocialIcon.jsx'
-import LanyardCard3D from './LanyardCard3D.jsx'
+import HeroPortrait from './HeroPortrait.jsx'
+
+function HeroStat({ metric, start }) {
+  const count = useCounter(metric.value, 1000, start)
+  return (
+    <div className="hero-stat-item">
+      <span className="hero-stat-value">
+        {count}
+        {metric.suffix}
+      </span>
+      <span className="hero-stat-label">{metric.label}</span>
+    </div>
+  )
+}
 
 export default function Hero({ onScrollTo }) {
-  const [copied, setCopied] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(true)
+  const [statsRef, statsInView] = useInView(0.2)
+  const heroRef = useRef(null)
+  const prefersReduced = useReducedMotion()
 
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.email)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2200)
-    } catch {
-      window.location.href = `mailto:${profile.email}`
-    }
-  }
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 921px)')
+    const sync = () => setIsDesktop(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  })
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 170,
+    damping: 26,
+    restDelta: 0.001,
+  })
+
+  const editorialY = useTransform(smoothProgress, [0, 1], [0, -24])
+  const portraitY = useTransform(smoothProgress, [0, 1], [0, -52])
+  const portraitScale = useTransform(smoothProgress, [0, 1], [1, 0.93])
+  const cueOpacity = useTransform(smoothProgress, [0, 0.35], [1, 0])
+
+  const enableParallax = isDesktop && !prefersReduced
 
   return (
-    <section className="section hero spatial-hero" id="home">
-      <div className="container hero-spatial-grid">
-        <div className="hero-editorial-col">
+    <section ref={heroRef} className="hero-section" id="home">
+      <div className="container hero-grid">
+        <motion.div
+          className="hero-editorial-col"
+          style={enableParallax ? { y: editorialY } : undefined}
+        >
           <motion.div
-            className="hero-badges"
-            initial={{ opacity: 0, y: 16 }}
+            className="section-eyebrow hero-eyebrow"
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.4, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
           >
-            <span className="status-pill">
-              <span className="pulse-dot" />
-              {profile.status}
-            </span>
-            <span className="meta-pill">
-              <MapPin size={13} strokeWidth={2} aria-hidden="true" />
-              {profile.location}
-            </span>
+            <span className="eyebrow-dot" aria-hidden="true" />
+            <span>Software Developer · IT Infrastructure</span>
           </motion.div>
 
-          <motion.div
-            className="hero-kicker"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <Sparkles size={13} aria-hidden="true" />
-            <span>BACKEND · FULL-STACK · PRODUCTION INFRASTRUCTURE</span>
-          </motion.div>
-
-          <SplitWords as="h1" className="hero-display-title" delayOffset={0.18}>
-            Bagues Putra
+          <SplitWords as="h1" className="hero-display-title" delayOffset={0.08}>
+            Bagues Putra Tawaqqal
           </SplitWords>
-
-          <motion.div
-            className="hero-serif-line"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <span className="serif-italic gold-gradient-text">Tawaqqal</span>
-            <span className="hero-role-tag">— Software Developer</span>
-          </motion.div>
 
           <motion.p
             className="hero-bio"
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.45, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
           >
-            {profile.heroBio}
+            {profile.heroLead}
           </motion.p>
 
           <motion.div
             className="hero-cta-group"
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.44, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.45, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
           >
             <Magnetic
               as="button"
@@ -85,8 +94,8 @@ export default function Hero({ onScrollTo }) {
               className="btn btn-primary"
               onClick={() => onScrollTo?.('projects')}
             >
-              <span>Explore 3D Project Deck</span>
-              <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
+              <span>Explore Work</span>
+              <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
             </Magnetic>
 
             <Magnetic
@@ -94,73 +103,61 @@ export default function Hero({ onScrollTo }) {
               href={profile.resumeUrl}
               download="Resume-Bagues-Putra-Tawaqqal.pdf"
             >
-              <FileDown size={16} strokeWidth={1.85} aria-hidden="true" />
-              <span>Download Resume</span>
-            </Magnetic>
-
-            <Magnetic
-              as="button"
-              type="button"
-              className="btn btn-subtle"
-              onClick={copyEmail}
-              aria-label="Copy email address"
-            >
-              {copied ? (
-                <>
-                  <Check size={15} strokeWidth={2.2} className="text-emerald" />
-                  <span>Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy size={15} strokeWidth={1.85} />
-                  <span>Copy Email</span>
-                </>
-              )}
+              <FileDown size={15} strokeWidth={1.85} aria-hidden="true" />
+              <span>Download CV</span>
             </Magnetic>
           </motion.div>
 
-          <motion.div
-            className="hero-social-row"
+          <motion.p
+            className="hero-availability-note"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.52 }}
+            transition={{ duration: 0.42, delay: 0.34 }}
           >
-            {socials.slice(0, 2).map((s) => (
-              <a
-                key={s.label}
-                className="hero-social-pill"
-                href={s.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <SocialIcon name={s.icon} size={15} />
-                <span>{s.label}</span>
-              </a>
+            {profile.workMode}
+          </motion.p>
+
+          <motion.div
+            ref={statsRef}
+            className="hero-proof-strip"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {profile.metrics.map((metric) => (
+              <HeroStat key={metric.label} metric={metric} start={statsInView} />
             ))}
-            <span className="hero-social-note">{profile.workMode}</span>
           </motion.div>
-        </div>
+        </motion.div>
 
         <motion.div
-          className="hero-lanyard-col"
-          initial={{ opacity: 0, y: 28, scale: 0.94 }}
+          className="hero-portrait-col"
+          style={enableParallax ? { y: portraitY, scale: portraitScale } : undefined}
+          initial={{ opacity: 0, y: 18, scale: 0.94 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.85, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ type: 'spring', stiffness: 200, damping: 24, delay: 0.12 }}
         >
-          <LanyardCard3D />
+          <HeroPortrait />
         </motion.div>
       </div>
 
-      <div className="hero-kinetic-ribbon" aria-hidden="true">
-        <div className="ribbon-track">
-          {[...marqueeRowOne, ...marqueeRowOne].map((item, idx) => (
-            <span key={`hk-${idx}`} className="ribbon-item">
-              <span className="ribbon-dot" />
-              {item}
-            </span>
-          ))}
-        </div>
-      </div>
+      <motion.div
+        className="container hero-scroll-cue-wrap"
+        style={prefersReduced ? undefined : { opacity: cueOpacity }}
+      >
+        <button
+          type="button"
+          className="hero-scroll-cue"
+          onClick={() => onScrollTo?.('about')}
+          aria-label="Scroll down to Identity section"
+        >
+          <span className="scroll-cue-line" aria-hidden="true">
+            <span className="scroll-cue-drop" />
+          </span>
+          <span>Scroll to explore</span>
+          <ArrowDown size={13} aria-hidden="true" />
+        </button>
+      </motion.div>
     </section>
   )
 }

@@ -37,7 +37,7 @@ export default function SplitWords({ as: Tag = 'h2', className = '', children, d
           <motion.span
             className="word-inner"
             variants={{
-              hidden: { y: '115%', opacity: 0 },
+              hidden: { y: '125%', opacity: 0 },
               visible: {
                 y: '0%',
                 opacity: 1,

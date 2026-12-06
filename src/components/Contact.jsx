@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Mail,
@@ -8,17 +8,26 @@ import {
   ArrowUpRight,
   FileDown,
   Send,
+  AlertCircle,
 } from 'lucide-react'
 import { profile, socials } from '../data/portfolio.js'
-import { useTilt3D } from '../hooks/useEffects.js'
+import { useSpotlight } from '../hooks/useEffects.js'
+import Magnetic from './Magnetic.jsx'
 import SplitWords from './SplitWords.jsx'
+import SectionStage from './SectionStage.jsx'
 import SocialIcon from './SocialIcon.jsx'
 
 const quickSubjects = [
-  'Full-Time Engineering Role',
-  'Backend / Full-Stack Interview',
-  'Technical Architecture Discussion',
+  'Software Developer Role',
+  'IT Infrastructure Role',
+  'Project Inquiry',
 ]
+
+const fieldTargets = {
+  name: { id: 'contact-name', label: 'Your Name' },
+  email: { id: 'contact-email', label: 'Work Email' },
+  message: { id: 'contact-message', label: 'Message' },
+}
 
 export default function Contact() {
   const [copied, setCopied] = useState(false)
@@ -27,7 +36,9 @@ export default function Contact() {
   const [message, setMessage] = useState('')
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState({})
-  const cardRef = useTilt3D(3)
+  const [submittedAttempt, setSubmittedAttempt] = useState(false)
+  const formPanelRef = useSpotlight()
+  const errorSummaryRef = useRef(null)
 
   const handleCopyEmail = async () => {
     try {
@@ -40,7 +51,7 @@ export default function Contact() {
   }
 
   const validateField = (name, value) => {
-    if (name === 'name') return value.trim().length < 2 ? 'Please enter your name (min 2 chars).' : ''
+    if (name === 'name') return value.trim().length < 2 ? 'Please enter your name (min 2 characters).' : ''
     if (name === 'email') return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? 'Please enter a valid email address.' : ''
     if (name === 'message') return value.trim().length < 15 ? 'Message should be at least 15 characters.' : ''
     return ''
@@ -70,57 +81,69 @@ export default function Contact() {
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors)
       setTouched({ name: true, email: true, message: true })
+      setSubmittedAttempt(true)
+      setTimeout(() => errorSummaryRef.current?.focus(), 20)
       return
     }
 
-    const mailSubject = `[Portfolio] ${subject} — ${vals.name}`
+    setSubmittedAttempt(false)
+    const mailSubject = `[Portfolio] ${subject} (${vals.name})`
     const mailBody = `${vals.message}\n\nSender: ${vals.name} (${vals.email})`
     window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`
     setSent(true)
     setTimeout(() => setSent(false), 4000)
   }
 
+  const activeErrorEntries = Object.entries(errors).filter(([, msg]) => Boolean(msg))
+
   return (
-    <section className="section contact-section" id="contact">
+    <SectionStage id="contact" className="section contact-section" variant="finale">
       <div className="container">
-        <motion.div
-          ref={cardRef}
-          className="contact-shell tilt3d-card spotlight-surface"
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <div className="contact-info-col">
-            <span className="section-eyebrow">06 / Command Deck Contact</span>
-            <SplitWords as="h2" className="section-title">
-              Let&apos;s build resilient software together
+        <div className="contact-monumental-head">
+          <div className="contact-monumental-copy">
+            <span className="section-eyebrow">
+              <span className="eyebrow-dot" aria-hidden="true" />
+              <span>Direct Contact</span>
+            </span>
+            <SplitWords as="h2" className="contact-hero-title">
+              Let&apos;s work together
             </SplitWords>
             <p className="contact-lead">
-              Open to Backend, Full-Stack, and IT Systems Engineering roles. Reach out directly
-              via email, WhatsApp, or LinkedIn—or download my English resume below.
+              Open to Software Developer and IT Infrastructure roles. Reach out directly below.
             </p>
+          </div>
 
+          <Magnetic
+            as="button"
+            type="button"
+            className="contact-giant-email"
+            onClick={handleCopyEmail}
+            aria-label="Copy email address"
+          >
+            <span className="giant-email-icon">
+              {copied ? <Check size={17} className="text-emerald" aria-hidden="true" /> : <Mail size={17} aria-hidden="true" />}
+            </span>
+            <span className="giant-email-address">{profile.email}</span>
+            <span className="giant-email-badge">
+              {copied ? 'Copied' : (
+                <>
+                  <Copy size={12} aria-hidden="true" />
+                  <span>Copy</span>
+                </>
+              )}
+            </span>
+          </Magnetic>
+        </div>
+
+        <div className="contact-closer-grid">
+          <motion.div
+            className="contact-channels-col"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.14 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+          >
             <div className="contact-channels">
-              <div className="channel-card">
-                <div className="channel-icon">
-                  <Mail size={18} strokeWidth={1.85} />
-                </div>
-                <div className="channel-text">
-                  <small>Direct Email</small>
-                  <a href={`mailto:${profile.email}`}>{profile.email}</a>
-                </div>
-                <button
-                  type="button"
-                  className="copy-pill-btn"
-                  onClick={handleCopyEmail}
-                  aria-label="Copy email address"
-                >
-                  {copied ? <Check size={14} /> : <Copy size={14} />}
-                  <span>{copied ? 'Copied' : 'Copy'}</span>
-                </button>
-              </div>
-
               <a
                 className="channel-card interactive"
                 href={profile.whatsappUrl}
@@ -128,13 +151,13 @@ export default function Contact() {
                 rel="noreferrer"
               >
                 <div className="channel-icon">
-                  <Phone size={18} strokeWidth={1.85} />
+                  <Phone size={18} strokeWidth={1.85} aria-hidden="true" />
                 </div>
                 <div className="channel-text">
                   <small>Phone / WhatsApp</small>
                   <strong>{profile.phone}</strong>
                 </div>
-                <ArrowUpRight size={16} className="channel-arrow" />
+                <ArrowUpRight size={16} className="channel-arrow" aria-hidden="true" />
               </a>
 
               <a
@@ -150,7 +173,23 @@ export default function Contact() {
                   <small>LinkedIn</small>
                   <strong>linkedin.com/in/baguesputra</strong>
                 </div>
-                <ArrowUpRight size={16} className="channel-arrow" />
+                <ArrowUpRight size={16} className="channel-arrow" aria-hidden="true" />
+              </a>
+
+              <a
+                className="channel-card interactive"
+                href={profile.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <div className="channel-icon">
+                  <SocialIcon name="github" size={17} />
+                </div>
+                <div className="channel-text">
+                  <small>GitHub</small>
+                  <strong>github.com/baguesputra</strong>
+                </div>
+                <ArrowUpRight size={16} className="channel-arrow" aria-hidden="true" />
               </a>
 
               <a
@@ -159,13 +198,13 @@ export default function Contact() {
                 download="Resume-Bagues-Putra-Tawaqqal.pdf"
               >
                 <div className="channel-icon">
-                  <FileDown size={18} strokeWidth={1.85} />
+                  <FileDown size={18} strokeWidth={1.85} aria-hidden="true" />
                 </div>
                 <div className="channel-text">
                   <small>Curriculum Vitae</small>
-                  <strong>Download English Resume (PDF)</strong>
+                  <strong>Download Resume (PDF)</strong>
                 </div>
-                <ArrowUpRight size={16} className="channel-arrow" />
+                <ArrowUpRight size={16} className="channel-arrow" aria-hidden="true" />
               </a>
             </div>
 
@@ -183,12 +222,45 @@ export default function Contact() {
                 </a>
               ))}
             </div>
-          </div>
+          </motion.div>
 
-          <div className="contact-form-col">
+          <motion.div
+            ref={formPanelRef}
+            className="contact-form-panel spotlight-surface"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.14 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 24, delay: 0.06 }}
+          >
             <form className="recruiter-form" onSubmit={handleSubmit} noValidate>
+              {submittedAttempt && activeErrorEntries.length > 0 && (
+                <div
+                  ref={errorSummaryRef}
+                  tabIndex={-1}
+                  role="alert"
+                  className="form-error-summary"
+                >
+                  <div className="error-summary-head">
+                    <AlertCircle size={15} aria-hidden="true" />
+                    <strong>Please review the following fields:</strong>
+                  </div>
+                  <ul>
+                    {activeErrorEntries.map(([key, msg]) => {
+                      const target = fieldTargets[key]
+                      return (
+                        <li key={key}>
+                          <a href={`#${target?.id}`}>
+                            {target?.label}: {msg}
+                          </a>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              )}
+
               <div className="quick-subject-wrap">
-                <span className="quick-subject-label">Quick Topic</span>
+                <span className="quick-subject-label">Topic</span>
                 <div className="quick-subject-chips">
                   {quickSubjects.map((item) => (
                     <button
@@ -255,7 +327,7 @@ export default function Contact() {
                   name="message"
                   rows="4"
                   value={message}
-                  placeholder="Share role details, interview availability, or technical scope..."
+                  placeholder="Share role details, interview availability, or project scope..."
                   required
                   onBlur={handleBlur}
                   onChange={(e) => {
@@ -281,20 +353,20 @@ export default function Contact() {
               <button type="submit" className="btn btn-primary submit-full" disabled={sent}>
                 {sent ? (
                   <>
-                    <Check size={16} />
+                    <Check size={16} aria-hidden="true" />
                     <span>Opening Email Client...</span>
                   </>
                 ) : (
                   <>
-                    <Send size={16} />
+                    <Send size={16} aria-hidden="true" />
                     <span>Send Message via Email</span>
                   </>
                 )}
               </button>
             </form>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
-    </section>
+    </SectionStage>
   )
 }

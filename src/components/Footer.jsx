@@ -7,18 +7,9 @@ export default function Footer() {
     <footer className="footer">
       <div className="container footer-inner">
         <div className="footer-left">
-          <span className="brand-monogram small">BP</span>
           <span className="footer-name">{profile.name}</span>
-          <span className="footer-role">· Backend &amp; Full-Stack Developer</span>
+          <span className="footer-role">· {profile.role}</span>
         </div>
-
-        <nav className="footer-links" aria-label="Footer navigation">
-          <a href="#about">About</a>
-          <a href="#experience">Experience</a>
-          <a href="#projects">Projects</a>
-          <a href="#skills">Skills</a>
-          <a href="#contact">Contact</a>
-        </nav>
 
         <div className="footer-right">
           <div className="footer-socials">

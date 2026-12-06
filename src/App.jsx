@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { MotionConfig, motion, AnimatePresence, useScroll, useSpring } from 'framer-motion'
+import { MotionConfig, motion, useScroll, useSpring } from 'framer-motion'
 import Lenis from 'lenis'
-import { ArrowUp } from 'lucide-react'
 import { flagshipProjects } from './data/portfolio.js'
-import IntroCurtain from './components/IntroCurtain.jsx'
-import ThreeScene from './components/ThreeScene.jsx'
-import CustomCursor from './components/CustomCursor.jsx'
-import Navbar from './components/Navbar.jsx'
+import AmbientBackdrop from './components/AmbientBackdrop.jsx'
+import TopStatusBar from './components/TopStatusBar.jsx'
+import ChapterRail from './components/ChapterRail.jsx'
 import Hero from './components/Hero.jsx'
 import About from './components/About.jsx'
 import Experience from './components/Experience.jsx'
@@ -28,10 +26,11 @@ export default function App() {
   const [activeSection, setActiveSection] = useState('home')
   const [showTop, setShowTop] = useState(false)
   const [selectedProject, setSelectedProject] = useState(null)
+  const [menuOpen, setMenuOpen] = useState(false)
   const lenisRef = useRef(null)
 
   const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, {
+  const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 200,
     damping: 30,
     restDelta: 0.001,
@@ -42,7 +41,7 @@ export default function App() {
     localStorage.setItem('portfolio-theme', theme)
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#07080c' : '#f8f5ef')
+      meta.setAttribute('content', theme === 'dark' ? '#050811' : '#ffffff')
     }
   }, [theme])
 
@@ -51,7 +50,7 @@ export default function App() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 1.05,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       touchMultiplier: 1.5,
@@ -72,20 +71,20 @@ export default function App() {
     }
   }, [])
 
-  // Pause Lenis scroll while modal is open
+  // Pause Lenis scroll while modal or mobile curtain menu is open
   useEffect(() => {
     if (!lenisRef.current) return
-    if (selectedProject) {
+    if (selectedProject || menuOpen) {
       lenisRef.current.stop()
     } else {
       lenisRef.current.start()
     }
-  }, [selectedProject])
+  }, [selectedProject, menuOpen])
 
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY
-      setShowTop(y > 520)
+      setShowTop(y > 460)
 
       const offset = window.innerHeight * 0.35
       let current = 'home'
@@ -113,6 +112,14 @@ export default function App() {
     }
   }
 
+  const scrollToTop = () => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0)
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
   const openProjectById = (projectId) => {
     const found = flagshipProjects.find((p) => p.id === projectId)
     if (found) {
@@ -125,20 +132,16 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="app-shell">
-        <IntroCurtain />
-        <ThreeScene theme={theme} />
-        <CustomCursor />
+        <AmbientBackdrop theme={theme} activeSection={activeSection} />
 
-        <motion.div className="top-scroll-bar" style={{ scaleX }} aria-hidden="true" />
+        <motion.div className="top-scroll-bar" style={{ scaleX: smoothProgress }} aria-hidden="true" />
 
-        <Navbar
-          activeSection={activeSection}
+        <TopStatusBar
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-          onScrollTo={scrollToSection}
         />
 
-        <main className="spatial-main">
+        <main className="main-content">
           <Hero onScrollTo={scrollToSection} />
           <About />
           <Experience onOpenProject={openProjectById} />
@@ -149,35 +152,21 @@ export default function App() {
 
         <Footer />
 
+        <ChapterRail
+          activeSection={activeSection}
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          onScrollTo={scrollToSection}
+          showTop={showTop}
+          onScrollTop={scrollToTop}
+          scrollProgress={smoothProgress}
+          onMenuOpenChange={setMenuOpen}
+        />
+
         <ProjectModal
           project={selectedProject}
           onClose={() => setSelectedProject(null)}
         />
-
-        <AnimatePresence>
-          {showTop && (
-            <motion.button
-              type="button"
-              className="floating-top-btn"
-              onClick={() => {
-                if (lenisRef.current) {
-                  lenisRef.current.scrollTo(0)
-                } else {
-                  window.scrollTo({ top: 0, behavior: 'smooth' })
-                }
-              }}
-              aria-label="Back to top"
-              initial={{ opacity: 0, y: 16, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 16, scale: 0.9 }}
-              transition={{ duration: 0.22 }}
-              whileHover={{ y: -3 }}
-              whileTap={{ scale: 0.94 }}
-            >
-              <ArrowUp size={18} strokeWidth={2} />
-            </motion.button>
-          )}
-        </AnimatePresence>
       </div>
     </MotionConfig>
   )
